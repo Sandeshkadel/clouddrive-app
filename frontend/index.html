@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudDrive - Secure File Storage</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="ui.css">
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Boot Screen -->
+    <div id="bootScreen" class="fixed inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 z-50 flex items-center justify-center">
+        <div class="text-center text-white">
+            <div class="loader-animation mb-8">
+                <div class="loader-circle"></div>
+                <div class="loader-circle"></div>
+                <div class="loader-circle"></div>
+            </div>
+            <h1 class="text-4xl font-bold mb-4 neon-text">CloudDrive</h1>
+            <p class="text-xl opacity-90">Secure Cloud Storage</p>
+            <button id="skipBoot" class="mt-8 px-6 py-2 bg-white/20 backdrop-blur-sm rounded-full text-white hover:bg-white/30 transition-all duration-300 hidden">
+                Skip Animation
+            </button>
+        </div>
+    </div>
+
+    <!-- Authentication Pages -->
+    <div id="authPages" class="hidden">
+        <!-- Login Page -->
+        <div id="loginPage" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-md w-full space-y-8 glass-card p-8 rounded-2xl">
+                <div>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                        Sign in to your account
+                    </h2>
+                </div>
+                <form class="mt-8 space-y-6" id="loginForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="loginEmail" class="sr-only">Email address</label>
+                            <input id="loginEmail" name="email" type="email" autocomplete="email" required 
+                                class="input-field" placeholder="Email address">
+                            <div class="error-message hidden" id="loginEmailError"></div>
+                        </div>
+                        <div>
+                            <label for="loginPassword" class="sr-only">Password</label>
+                            <input id="loginPassword" name="password" type="password" autocomplete="current-password" required 
+                                class="input-field" placeholder="Password">
+                            <div class="error-message hidden" id="loginPasswordError"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center">
+                            <input id="remember-me" name="remember-me" type="checkbox" 
+                                class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
+                            <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+                                Remember me
+                            </label>
+                        </div>
+
+                        <div class="text-sm">
+                            <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500 forgot-password-btn">
+                                Forgot your password?
+                            </a>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-primary w-full">
+                            Sign in
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500 signup-link">
+                            Don't have an account? Sign up
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Signup Page -->
+        <div id="signupPage" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 hidden">
+            <div class="max-w-md w-full space-y-8 glass-card p-8 rounded-2xl">
+                <div>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                        Create your account
+                    </h2>
+                </div>
+                <form class="mt-8 space-y-6" id="signupForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label for="signupEmail" class="sr-only">Email address</label>
+                            <input id="signupEmail" name="email" type="email" autocomplete="email" required 
+                                class="input-field" placeholder="Email address">
+                            <div class="error-message hidden" id="signupEmailError"></div>
+                        </div>
+                        <div>
+                            <label for="confirmEmail" class="sr-only">Confirm Email</label>
+                            <input id="confirmEmail" name="confirmEmail" type="email" autocomplete="email" required 
+                                class="input-field" placeholder="Confirm Email">
+                            <div class="error-message hidden" id="confirmEmailError"></div>
+                        </div>
+                        <div>
+                            <label for="signupPassword" class="sr-only">Password</label>
+                            <input id="signupPassword" name="password" type="password" autocomplete="new-password" required 
+                                class="input-field" placeholder="Password">
+                            <div class="password-strength mt-2">
+                                <div class="strength-bar"></div>
+                                <div class="strength-text text-sm"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="confirmPassword" class="sr-only">Confirm Password</label>
+                            <input id="confirmPassword" name="confirmPassword" type="password" autocomplete="new-password" required 
+                                class="input-field" placeholder="Confirm Password">
+                            <div class="error-message hidden" id="confirmPasswordError"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-primary w-full">
+                            Create Account
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500 login-link">
+                            Already have an account? Sign in
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Forgot Password Page -->
+        <div id="forgotPasswordPage" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 hidden">
+            <div class="max-w-md w-full space-y-8 glass-card p-8 rounded-2xl">
+                <div>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                        Reset your password
+                    </h2>
+                    <p class="mt-2 text-center text-sm text-gray-600">
+                        Enter your email and we'll send you a new password
+                    </p>
+                </div>
+                <form class="mt-8 space-y-6" id="forgotPasswordForm">
+                    <div>
+                        <label for="forgotEmail" class="sr-only">Email address</label>
+                        <input id="forgotEmail" name="email" type="email" autocomplete="email" required 
+                            class="input-field" placeholder="Email address">
+                        <div class="error-message hidden" id="forgotEmailError"></div>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn-primary w-full">
+                            Send New Password
+                        </button>
+                    </div>
+
+                    <div class="text-center">
+                        <a href="#" class="font-medium text-indigo-600 hover:text-indigo-500 back-to-login">
+                            Back to sign in
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="dashboard" class="hidden">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center">
+                        <h1 class="text-2xl font-bold text-gray-900">CloudDrive</h1>
+                        <nav class="hidden md:ml-8 md:flex space-x-8">
+                            <a href="#" class="nav-link active" data-view="files">My Files</a>
+                            <a href="#" class="nav-link" data-view="recent">Recent</a>
+                            <a href="#" class="nav-link" data-view="shared">Shared</a>
+                        </nav>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Storage Indicator -->
+                        <div class="hidden md:block">
+                            <div class="storage-indicator">
+                                <span class="storage-text">Storage: <span id="storageUsed">0 MB</span> / 15 GB</span>
+                                <div class="storage-bar">
+                                    <div class="storage-progress" id="storageProgress"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- User Menu -->
+                        <div class="relative user-menu">
+                            <button class="user-avatar" id="userMenuButton">
+                                <img id="userAvatar" class="h-8 w-8 rounded-full" src="" alt="User avatar">
+                            </button>
+                            <div class="user-dropdown hidden" id="userDropdown">
+                                <div class="py-1">
+                                    <div class="px-4 py-2 text-sm text-gray-700 border-b">
+                                        <div id="userEmail" class="font-medium"></div>
+                                        <div id="userPlan" class="text-xs text-gray-500">Free Plan - 15 GB</div>
+                                    </div>
+                                    <a href="#" class="dropdown-item" id="adminLink" style="display: none;">
+                                        <i class="fas fa-shield-alt mr-2"></i>Admin Dashboard
+                                    </a>
+                                    <a href="#" class="dropdown-item" id="settingsLink">
+                                        <i class="fas fa-cog mr-2"></i>Settings
+                                    </a>
+                                    <a href="#" class="dropdown-item" id="logoutButton">
+                                        <i class="fas fa-sign-out-alt mr-2"></i>Sign out
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <!-- Toolbar -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+                <div class="flex items-center space-x-4">
+                    <button class="btn-primary" id="uploadButton">
+                        <i class="fas fa-cloud-upload-alt mr-2"></i>Upload
+                    </button>
+                    <button class="btn-secondary" id="createFolderButton">
+                        <i class="fas fa-folder-plus mr-2"></i>New Folder
+                    </button>
+                    <div class="view-toggle">
+                        <button class="view-btn active" data-view="grid">
+                            <i class="fas fa-th-large"></i>
+                        </button>
+                        <button class="view-btn" data-view="list">
+                            <i class="fas fa-list"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4 w-full sm:w-auto">
+                    <div class="relative flex-1 sm:flex-none">
+                        <input type="text" id="searchInput" placeholder="Search files..." class="search-input">
+                        <i class="fas fa-search search-icon"></i>
+                    </div>
+                    <select id="sortSelect" class="select-input">
+                        <option value="name">Sort by Name</option>
+                        <option value="date">Sort by Date</option>
+                        <option value="size">Sort by Size</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Breadcrumb -->
+            <div class="breadcrumb mb-6" id="breadcrumb">
+                <button class="breadcrumb-item" data-folder-id="root">My Files</button>
+            </div>
+
+            <!-- File Grid/List -->
+            <div id="fileContainer">
+                <div class="file-grid" id="fileGrid">
+                    <!-- Files and folders will be rendered here -->
+                </div>
+                <div class="file-list hidden" id="fileList">
+                    <!-- List view will be rendered here -->
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="text-center py-12 hidden">
+                <i class="fas fa-cloud-upload-alt text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-500 mb-2">No files yet</h3>
+                <p class="text-gray-400 mb-6">Upload your first file or create a folder to get started</p>
+                <button class="btn-primary" id="emptyUploadButton">
+                    <i class="fas fa-cloud-upload-alt mr-2"></i>Upload Files
+                </button>
+            </div>
+
+            <!-- Loading State -->
+            <div id="loadingState" class="text-center py-12">
+                <div class="loading-spinner"></div>
+                <p class="text-gray-500 mt-4">Loading your files...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden">
+        <!-- Similar structure to main dashboard but with admin features -->
+    </div>
+
+    <!-- Hidden File Input -->
+    <input type="file" id="fileInput" multiple class="hidden">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed top-4 right-4 z-50 space-y-2"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>
